@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import 'video_tap_gestures.dart';
+
 /// Native low-latency video player backed by `media_kit` + `media_kit_video`
 /// with hardware decoding, buffering configuration, play/pause, seek bar,
 /// volume/brightness controls, fullscreen toggle, and automatic
@@ -155,6 +157,8 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         volumeGesture: true,
         brightnessGesture: true,
         displaySeekBar: true,
+        // No center buttons: a tap on the video already plays or pauses.
+        primaryButtonBar: const <Widget>[],
         bufferingIndicatorBuilder: (_) => const Center(
           child: CircularProgressIndicator(
             color: Colors.white,
@@ -176,6 +180,8 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         volumeGesture: true,
         brightnessGesture: true,
         displaySeekBar: true,
+        // No center buttons: a tap on the video already plays or pauses.
+        primaryButtonBar: const <Widget>[],
         bottomButtonBar: const <Widget>[
           MaterialPlayOrPauseButton(),
           MaterialPositionIndicator(),
@@ -188,7 +194,10 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
         children: <Widget>[
           Video(
             controller: _controller,
-            controls: MaterialVideoControls,
+            controls: (state) => VideoTapGestures(
+              player: _player,
+              child: MaterialVideoControls(state),
+            ),
             fill: const Color(0xFF000000),
           ),
           if (_isBuffering)

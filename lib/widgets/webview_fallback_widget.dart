@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../services/ad_block_rules.dart';
 import '../services/url_parsing.dart';
+import '../services/video_gesture_script.dart';
 
 /// Hardened fallback WebView that blocks ad/tracker domains, suppresses pop-ups
 /// and new windows, and auto-expands the primary `<video>` element.
@@ -147,6 +150,14 @@ class _WebViewFallbackWidgetState extends State<WebViewFallbackWidget> {
             Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
           },
           initialUrlRequest: URLRequest(url: WebUri(widget.url)),
+          // Tap gestures, also inside the player iframes.
+          initialUserScripts: UnmodifiableListView<UserScript>(<UserScript>[
+            UserScript(
+              source: videoGestureScript,
+              injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+              forMainFrameOnly: false,
+            ),
+          ]),
           initialSettings: InAppWebViewSettings(
             javaScriptEnabled: true,
             javaScriptCanOpenWindowsAutomatically: false,
